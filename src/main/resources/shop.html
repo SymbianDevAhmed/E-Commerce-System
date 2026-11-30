@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>E-Commerce Store</title>
+</head>
+<body>
+<h1>Product catalogue</h1>
+<button id="load-products" type="button">Load products</button>
+<p id="catalogue-status" role="status"></p>
+<ul id="product-list" aria-label="Products"></ul>
+
+<section aria-labelledby="orders-heading">
+    <h2 id="orders-heading">Order history</h2>
+
+    <form id="order-history-form">
+        <label for="customer-id">Customer</label>
+        <select id="customer-id">
+            <option value="1">Ahmed</option>
+            <option value="2">Nada</option>
+            <option value="3">Amr</option>
+            <option value="4">Makarious</option>
+            <option value="5">Berta</option>
+        </select>
+        <button id="load-orders" type="submit">Load orders</button>
+    </form>
+
+    <p id="orders-status" role="status"></p>
+    <ul id="order-list" aria-label="Orders"></ul>
+</section>
+
+<section aria-labelledby="checkout-heading">
+    <h2 id="checkout-heading">Checkout</h2>
+
+    <form id="checkout-form">
+        <label for="checkout-customer-id">Customer</label>
+        <select id="checkout-customer-id">
+            <option value="1">Ahmed</option>
+            <option value="2">Nada</option>
+            <option value="3">Amr</option>
+            <option value="4">Makarious</option>
+            <option value="5">Berta</option>
+        </select>
+
+        <label for="checkout-product-id">Product ID</label>
+        <input id="checkout-product-id" type="number" min="1" step="1" required>
+
+        <label for="checkout-quantity">Quantity</label>
+        <input id="checkout-quantity" type="number" min="1" step="1" value="1" required>
+
+        <button id="place-order" type="submit">Place order</button>
+    </form>
+
+    <p id="checkout-status" role="status"></p>
+</section>
+
+<script>
+    const loadButton = document.getElementById("load-products");
+    const catalogueStatus = document.getElementById("catalogue-status");
+    const productList = document.getElementById("product-list");
+
+    const orderHistoryForm = document.getElementById("order-history-form");
+    const customerSelect = document.getElementById("customer-id");
+    const loadOrdersButton = document.getElementById("load-orders");
+    const ordersStatus = document.getElementById("orders-status");
+    const orderList = document.getElementById("order-list");
+
+    const checkoutForm = document.getElementById("checkout-form");
+    const checkoutCustomer = document.getElementById("checkout-customer-id");
+    const checkoutProduct = document.getElementById("checkout-product-id");
+    const checkoutQuantity = document.getElementById("checkout-quantity");
+    const placeOrderButton = document.getElementById("place-order");
+    const checkoutStatus = document.getElementById("checkout-status");
+
+    loadButton.addEventListener("click", async () => {
+        loadButton.disabled = true;
+        catalogueStatus.textContent = "Loading products...";
+        productList.replaceChildren();
+
+        try {
+            const response = await fetch("/products");
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const products = await response.json();
+
+            for (const product of products) {
+                const item = document.createElement("li");
+                item.id = `product-${product.id}`;
+                item.textContent =
+                    `${product.name} | Final price: ${product.finalPrice.toFixed(2)}`
+                    + ` | Stock: ${product.stock}`;
+                productList.append(item);
+            }
+
+            catalogueStatus.textContent = `${products.length} products loaded.`;
+        } catch (error) {
+            catalogueStatus.textContent = "Could not load products. Please try again.";
+            console.error(error);
+        } finally {
+            loadButton.disabled = false;
+        }
+    });
+
+    customerSelect.addEventListener("change", () => {
+        ordersStatus.textContent = "";
+        orderList.replaceChildren();
+    });
+
+    orderHistoryForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const customerId = customerSelect.value;
+        customerSelect.disabled = true;
+        loadOrdersButton.disabled = true;
+        ordersStatus.textContent = "Loading orders...";
+        orderList.replaceChildren();
+
+        try {
+            const response = await fetch(`/orders?customerId=${customerId}`);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const orders = await response.json();
+
+            for (const order of orders) {
+                const item = document.createElement("li");
+                item.id = `order-${order.id}`;
+                item.textContent =
+                    `Order #${order.id} | Status: ${order.status}`
+                    + ` | Total: ${order.total.toFixed(2)}`;
+                orderList.append(item);
+            }
+
+            ordersStatus.textContent = orders.length === 0
+                ? "No orders found."
+                : `${orders.length} order(s) loaded.`;
+        } catch (error) {
+            ordersStatus.textContent = "Could not load orders. Please try again.";
+            console.error(error);
+        } finally {
+            customerSelect.disabled = false;
+            loadOrdersButton.disabled = false;
+        }
+    });
+
+    checkoutForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const request = {
+            customerId: Number(checkoutCustomer.value),
+            productId: checkoutProduct.valueAsNumber,
+            quantity: checkoutQuantity.valueAsNumber
+        };
+
+        placeOrderButton.disabled = true;
+        checkoutStatus.textContent = "Placing order...";
+
+        try {
+            const response = await fetch("/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(request)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                checkoutStatus.textContent = result.error || "Could not place the order.";
+                return;
+            }
+
+            checkoutStatus.textContent =
+                `Order #${result.orderId} placed. Status: ${result.status}.`
+                + ` Total: ${result.total.toFixed(2)}.`;
+            checkoutProduct.value = "";
+        } catch (error) {
+            checkoutStatus.textContent =
+                "Could not confirm the order. Check order history before trying again.";
+            console.error(error);
+        } finally {
+            placeOrderButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

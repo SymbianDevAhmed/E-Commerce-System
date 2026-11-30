@@ -23,9 +23,38 @@ public class ApiServer {
         server.createContext("/products", ApiServer::handleProducts);
         server.createContext("/orders", ApiServer::handleOrders);
         server.createContext("/checkout", ApiServer::handleCheckout);
+        server.createContext("/shop", ApiServer::handleShop);
         server.start();
 
         System.out.println("API running at http://127.0.0.1:8080");
+        System.out.println("Shop page: http://127.0.0.1:8080/shop");
+    }
+
+    private static void handleShop(HttpExchange exchange) throws IOException {
+        try (exchange) {
+            if (!"/shop".equals(exchange.getRequestURI().getPath())) {
+                sendJson(exchange, 404, Map.of("error", "Route not found"));
+                return;
+            }
+
+            if (!"GET".equals(exchange.getRequestMethod())) {
+                exchange.getResponseHeaders().set("Allow", "GET");
+                sendJson(exchange, 405, Map.of("error", "Use GET for this page"));
+                return;
+            }
+
+            try (var page = ApiServer.class.getResourceAsStream("/shop.html")) {
+                if (page == null) {
+                    sendJson(exchange, 500, Map.of("error", "shop.html is missing"));
+                    return;
+                }
+
+                byte[] html = page.readAllBytes();
+                exchange.getResponseHeaders().set("Content-Type", "text/html; charset=UTF-8");
+                exchange.sendResponseHeaders(200, html.length);
+                exchange.getResponseBody().write(html);
+            }
+        }
     }
 
     private static void handleProducts(HttpExchange exchange) throws IOException {

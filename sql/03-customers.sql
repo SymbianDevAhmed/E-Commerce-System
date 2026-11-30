@@ -18,7 +18,9 @@ SELECT v.CustomerId, v.CustomerName, v.Email
 FROM (VALUES
           (1, N'Ahmed', N'ahmed@example.com'),
           (2, N'Nada',  N'nada@example.com'),
-          (3, N'Amr',   N'amr@example.com')
+          (3, N'Amr',       N'amr@example.com'),
+          (4, N'Makarious', N'makarious@example.com'),
+          (5, N'Berta',     N'berta@example.com')
      ) AS v (CustomerId, CustomerName, Email)
 WHERE NOT EXISTS (
     SELECT 1
