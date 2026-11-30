@@ -35,6 +35,17 @@ Users can select a sample customer, browse products, manage a shopping cart, pla
 
 ---
 
+## 🚀 First demo
+
+1. Start the console app and select a sample customer.
+2. Browse the catalogue, add a product to the cart and review the total.
+3. Check out, then open the customer's order history. Restart the app and check that the order is still there.
+4. Start the API separately and call `GET /products` to see the current stock.
+
+The console supports a cart with multiple products. Each API checkout request accepts one product ID and a quantity. Checkout creates an order and updates stock. The API is intended for local demos using sample customer IDs.
+
+---
+
 ## 🧠 OOP Concepts Applied
 
 | Concept | Description |
@@ -150,7 +161,16 @@ sample products and customers used by the application.
 | `GET` | `/orders?customerId=1` | Returns the order history for the supplied customer ID. | `200 OK` |
 | `POST` | `/checkout` | Creates an order for one product type and reduces its stock by the requested quantity. | `201 Created` |
 
-The API binds to `127.0.0.1` for local demonstrations with sample customers.
+The API binds to `127.0.0.1:8080`. In Postman, send the following request with **Body → raw → JSON**. Use a customer and product ID from your database. A successful request creates an order and reduces stock.
+
+```http
+POST http://127.0.0.1:8080/checkout
+Content-Type: application/json
+
+{"customerId":1,"productId":1,"quantity":1}
+```
+
+The response contains `orderId`, `customerId`, `status`, and `total`. Checkout returns `400` for invalid input, `404` for an unknown customer or product, and `409` when stock is insufficient. To reproduce the recorded Postman test results, follow the fresh-database instructions below before trying your own checkout.
 
 ---
 
@@ -201,9 +221,9 @@ The successful checkout was also verified manually in Postman. The new order app
 
 ---
 
-## 👥 Team Members
+## 👥 Developers
 
-- Ahmed Gaber Abdeldayem Abdullah
+- **[Ahmed Gaber Abdeldayem Abdullah](https://github.com/SymbianDevAhmed)**
 - Amr Gamal Elsayed Abdelaziz
 - Nada Yasser Mahmoud Mohammed
 - Makarious Zaytoun Shawky Wahba
