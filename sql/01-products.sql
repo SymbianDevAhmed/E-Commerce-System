@@ -13,7 +13,7 @@ CREATE TABLE dbo.Products (
                               ClothingSize NVARCHAR(10) NULL
 );
 END;
-GOسسسسسسسسسسسسسسس
+GO
 
 INSERT INTO dbo.Products
     (ProductId, ProductName, Price, Stock, ProductType, WarrantyMonths, ClothingSize)
